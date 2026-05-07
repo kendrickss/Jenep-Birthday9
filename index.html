@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JENEP'S KITCHEN 🍳</title>
+    <style>
+        :root {
+            --coklat: #5D4037; --pink: #F8BBD0; --hijau: #81C784;
+            --abu: #B0BEC5; --bg: #FFF8E1; --aksen-pink: #F06292;
+        }
+
+        body {
+            background-color: var(--bg); font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0; display: flex; justify-content: center; align-items: center;
+            height: 100vh; color: var(--coklat); overflow: hidden;
+        }
+
+        #kitchen-container {
+            background: white; width: 380px; min-height: 550px;
+            border-radius: 40px; border: 10px solid var(--coklat);
+            box-shadow: 20px 20px 0px var(--pink);
+            position: relative; padding: 25px; display: flex; flex-direction: column; align-items: center;
+        }
+
+        .stage { display: none; text-align: center; width: 100%; animation: fadeIn 0.5s; }
+        .active { display: flex; flex-direction: column; align-items: center; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        h2 { margin-bottom: 5px; color: var(--coklat); text-transform: uppercase; font-size: 1.2rem; }
+        .instruction { font-size: 0.85rem; margin-bottom: 20px; font-style: italic; color: #8d6e63; }
+
+        /* Level 1: Prep */
+        .ingredient-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .ing { width: 70px; height: 70px; background: var(--abu); border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 1.8rem; cursor: pointer; transition: 0.2s; }
+        .ing:hover { transform: scale(1.1); background: var(--hijau); }
+
+        /* Level 2: Cutting */
+        #cutting-board { width: 200px; height: 120px; background: #D7CCC8; border-radius: 10px; border-bottom: 5px solid #A1887F; position: relative; cursor: pointer; margin: 20px 0; }
+        #vegetable { font-size: 3rem; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: 0.1s; }
+
+        /* Level 3: Frying */
+        #pan { width: 180px; height: 180px; border: 8px solid #455A64; border-radius: 50%; position: relative; background: #263238; margin: 20px 0; }
+        #fire { width: 40px; height: 40px; background: #FF7043; border-radius: 50% 50% 20% 80%; position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%); display: none; }
+        .steam { position: absolute; top: 20%; left: 50%; font-size: 1.5rem; opacity: 0; animation: rise 2s infinite; }
+        @keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-50px); opacity: 0; } }
+
+        /* Level 4: Seasoning */
+        .slider-box { width: 100%; margin-top: 20px; }
+        input[type="range"] { width: 100%; accent-color: var(--aksen-pink); }
+
+        .btn { background: var(--coklat); color: white; border: none; padding: 12px 30px; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="kitchen-container">
+    <div id="stage1" class="stage active">
+        <h2>1. Prep Time!</h2>
+        <p class="instruction">Pilih 3 bahan untuk membuat "Birthday Soup" Jenep. (Klik yang Sayuran/Protein)</p>
+        <div class="ingredient-grid">
+            <div class="ing" onclick="pick(this, '🥦')">🥦</div>
+            <div class="ing" onclick="pick(this, '🍭')">🍭</div>
+            <div class="ing" onclick="pick(this, '🥕')">🥕</div>
+            <div class="ing" onclick="pick(this, '🍗')">🍗</div>
+            <div class="ing" onclick="pick(this, '🍩')">🍩</div>
+            <div class="ing" onclick="pick(this, '🍦')">🍦</div>
+        </div>
+        <p id="prep-status" style="margin-top:15px;">Bahan: 0/3</p>
+    </div>
+
+    <div id="stage2" class="stage">
+        <h2>2. Chopping Skills</h2>
+        <p class="instruction">Ketuk wortelnya 20 kali sampai jadi potongan kecil!</p>
+        <div id="cutting-board" onclick="chop()">
+            <div id="vegetable">🥕</div>
+        </div>
+        <p id="chop-count">Sisa tenaga: 20</p>
+    </div>
+
+    <div id="stage3" class="stage">
+        <h2>3. Sautéing</h2>
+        <p class="instruction">Klik tombol "NYALAKAN API" lalu tunggu sampai sup matang (100%)!</p>
+        <div id="pan">
+            <div id="fire"></div>
+            <div id="steams"></div>
+        </div>
+        <button class="btn" id="btn-fire" onclick="startCooking()">NYALAKAN API</button>
+        <p id="cook-progress" style="margin-top:10px;">Kematangan: 0%</p>
+    </div>
+
+    <div id="stage4" class="stage">
+        <h2>4. Secret Seasoning</h2>
+        <p class="instruction">Tambahkan "Garam Cinta" tepat di angka <b>92%</b> (Jangan lebih!)</p>
+        <div class="slider-box">
+            <input type="range" id="salt-slider" min="0" max="100" value="0" oninput="updateSalt(this.value)">
+            <h1 id="salt-val">0%</h1>
+        </div>
+        <button class="btn" onclick="checkSalt()">SAJIKAN!</button>
+    </div>
+
+    <div id="stage5" class="stage">
+        <h1 style="color: var(--aksen-pink);">MEAL IS READY! 🍲</h1>
+        <p>Jenep, selamat menikmati hasil masakanmu sendiri.</p>
+        <div style="font-size: 4rem;">🍲✨</div>
+        <div style="background: var(--hijau); color: white; padding: 15px; border-radius: 20px; font-size: 0.9rem;">
+            "Today feels like stepping into a warm kitchen where every moment simmers with joy and every memory is seasoned with laughter. You’re like a master chef of life turning simple days into something flavorful, meaningful, and unforgettable.<br> Do check t.me/JMABA2"
+        </div>
+        <button class="btn" onclick="location.reload()">Masak Lagi?</button>
+    </div>
+</div>
+
+<script>
+    let currentStage = 1;
+
+    function next() {
+        document.getElementById('stage' + currentStage).classList.remove('active');
+        currentStage++;
+        document.getElementById('stage' + currentStage).classList.add('active');
+    }
+
+    // Stage 1: Prep
+    let bag = 0;
+    function pick(el, item) {
+        const badItems = ['🍭', '🍩', '🍦'];
+        if(badItems.includes(item)) {
+            alert("Duh! Masak sup pakai permen? Ulangi belanjanya!");
+            location.reload();
+        } else {
+            el.style.background = "var(--pink)";
+            el.onclick = null;
+            bag++;
+            document.getElementById('prep-status').innerText = `Bahan: ${bag}/3`;
+            if(bag === 3) setTimeout(next, 800);
+        }
+    }
+
+    // Stage 2: Chop
+    let energy = 20;
+    function chop() {
+        energy--;
+        const veg = document.getElementById('vegetable');
+        veg.style.transform = `translate(-50%, -50%) scale(${1 + (20-energy)*0.05}) rotate(${(20-energy)*10}deg)`;
+        document.getElementById('chop-count').innerText = `Sisa tenaga: ${energy}`;
+        if(energy === 10) veg.innerText = "🥗";
+        if(energy <= 0) {
+            veg.innerText = "🥣";
+            setTimeout(next, 800);
+        }
+    }
+
+    // Stage 3: Cook
+    let heat = 0;
+    function startCooking() {
+        document.getElementById('fire').style.display = 'block';
+        document.getElementById('btn-fire').disabled = true;
+        const steams = document.getElementById('steams');
+        
+        let interval = setInterval(() => {
+            heat += 2;
+            document.getElementById('cook-progress').innerText = `Kematangan: ${heat}%`;
+            
+            // Tambah efek uap
+            if(heat % 10 === 0) {
+                let s = document.createElement('span');
+                s.className = 'steam';
+                s.innerText = "♨️";
+                s.style.left = Math.random() * 80 + '%';
+                document.getElementById('pan').appendChild(s);
+                setTimeout(() => s.remove(), 2000);
+            }
+
+            if(heat >= 100) {
+                clearInterval(interval);
+                setTimeout(next, 1000);
+            }
+        }, 150);
+    }
+
+    // Stage 4: Seasoning
+    function updateSalt(v) {
+        document.getElementById('salt-val').innerText = v + "%";
+    }
+    function checkSalt() {
+        let v = document.getElementById('salt-slider').value;
+        if(v == 92) {
+            alert("RASA YANG SEMPURNA!");
+            next();
+        } else if (v > 92) {
+            alert("Kasinan woy! Jenep mau nikah ya? Ulangi takarannya!");
+            document.getElementById('salt-slider').value = 0;
+            document.getElementById('salt-val').innerText = "0%";
+        } else {
+            alert("Hambar... Tambahin lagi garam cintanya!");
+        }
+    }
+</script>
+
+</body>
+</html>
